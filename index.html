@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>happiness over the luck</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#111;
+      --btn:#e6e6e6;
+      --card1:#F9DD96;
+      --card2:#7C87C8;
+      --card3:#F4C6BE;
+      --card4:#D16C86;
+      --card5:#C8D48E;
+      --gray:#E5E5E5;
+      --shadow:0 1px 0 rgba(0,0,0,.08), 0 8px 30px rgba(0,0,0,.06);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:var(--ink);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+    h1{
+      font-size:clamp(40px, 8vw, 96px);
+      font-weight:400;
+      margin:0 0 28px 0;
+      letter-spacing:.2px;
+    }
+    
+    #actions{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    #btn-click{
+      padding:14px 42px;
+      border:none;
+      border-radius:12px;
+      background:var(--btn);
+      font-size:clamp(18px, 2.5vw, 24px);
+      cursor:pointer;
+      transition:filter .2s;
+    }
+    #btn-click:hover{filter:brightness(.95);}
+    #nav-collection{
+      color:#666;
+      font-size:16px;
+      text-decoration:none;
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid #e7e7e7;
+      background:#fafafa;
+    }
+
+    #card-container{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+      gap:24px;
+      max-width:960px;
+      margin-top:40px;
+      width:100%;
+      padding:0 40px;
+    }
+
+    .card{
+      height:180px;
+      border-radius:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:14px;
+      font-weight:300;
+      font-size:14px;
+      line-height:1.2;
+      box-shadow:var(--shadow);
+      opacity:0;
+      transform:translateY(10px);
+      animation:fadeIn .4s ease forwards;
+      word-break:keep-all;
+      letter-spacing:.2px;
+    }
+    @keyframes fadeIn{ to{opacity:1; transform:none;} }
+
+    .c1{background:var(--card1); color:#3f331f;}
+    .c2{background:var(--card2); color:#fff;}
+    .c3{background:var(--card3); color:#553a34;}
+    .c4{background:var(--card4); color:#fff;}
+    .c5{background:var(--card5); color:#2f3a0f;}
+  </style>
+</head>
+<body>
+  <h1>HAPPINESS<br>OVER THE LUCK</h1>
+
+  <div id="actions">
+    <button id="btn-click" type="button">click</button>
+    <a href="collection.html" id="nav-collection">collection ></a>
+  </div>
+
+  <section id="card-container"></section>
+
+  <script>
+    const TIPS = [
+      "Take a 10-minute walk while listening to your favorite song",
+      "Enjoy a warm bath",
+      "Write down three things you are grateful for",
+      "Sit by a window and look at the sky for 5 minutes",
+      "Drink a glass of water slowly",
+      "Tidy up a small corner of your room",
+      "Take 10 deep breaths",
+      "Send a quick message to a friend",
+      "Do five simple stretches",
+      "Open the window and breathe fresh air",
+      "Turn off alarms and rest your eyes for 3 minutes",
+      "Write down one small goal for tomorrow",
+      "Eat your favorite fruit",
+      "Write down one nice thing you heard today",
+      "Say one kind thing to yourself",
+      "Take a photo during a short walk",
+      "Watch a short video you like",
+      "Read one page of a book",
+      "Drink a cup of warm tea",
+      "Record your mood today with one emoji"
+    ];
+
+    const LS_KEY = 'hol_archive_v1';
+
+    function addToArchive(text){
+      let items=[];
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        items = raw ? JSON.parse(raw) : [];
+      }catch(_){ items = []; }
+      items.unshift({ text, ts: new Date().toISOString() });
+      if(items.length > 200) items = items.slice(0, 200);
+      localStorage.setItem(LS_KEY, JSON.stringify(items));
+    }
+
+    function pickRandom(){
+      return TIPS[Math.floor(Math.random() * TIPS.length)];
+    }
+
+    function colorClassForText(text){
+      let sum = 0;
+      for(let i=0;i<text.length;i++) sum = (sum + text.charCodeAt(i)) % 9973;
+      const idx = (sum % 5) + 1;
+      return 'c' + idx;
+    }
+
+    const container = document.getElementById('card-container');
+    const button = document.getElementById('btn-click');
+
+    button.addEventListener('click',()=>{
+      container.innerHTML = '';
+      const text = pickRandom();
+      addToArchive(text);
+      const card = document.createElement('div');
+      card.className = 'card ' + colorClassForText(text);
+      card.textContent = text;
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>
